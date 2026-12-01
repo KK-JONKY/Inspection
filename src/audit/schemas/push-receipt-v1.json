@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/push-receipt/v1.json",
+  "title": "GIT 上传回执 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "enabled", "pushed", "bundle_dir", "remote", "reason_code"],
+  "properties": {
+    "schema": { "const": "push-receipt/v1" },
+    "enabled": { "type": "boolean" },
+    "pushed": { "type": "boolean" },
+    "bundle_dir": { "type": "string", "minLength": 1 },
+    "remote": { "type": "string" },
+    "reason_code": { "enum": ["NO_REMOTE_CONFIGURED", "NOT_IMPLEMENTED", "PUSHED", "PUSH_FAILED"] }
+  }
+}

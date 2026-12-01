@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/contract-freeze/v3.json",
+  "title": "契约冻结（M1）机读骨架 v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "contract_id",
+    "version",
+    "profile",
+    "frozen_at",
+    "frozen_by",
+    "target",
+    "auditor",
+    "verifier_bundle",
+    "milestone",
+    "valid_from",
+    "valid_until",
+    "scope",
+    "clauses",
+    "inputs",
+    "output_schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "contract-freeze/v3"
+    },
+    "profile": {
+      "enum": [
+        "solo",
+        "team"
+      ]
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^CT-[0-9]{8}-[a-z0-9][a-z0-9-]{1,31}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[1-9][0-9]*$"
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "frozen_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "frozen_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approver": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256",
+        "manifest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "manifest": {
+          "type": "string"
+        }
+      }
+    },
+    "auditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "agent_version",
+        "model",
+        "model_snapshot",
+        "runtime",
+        "system_prompt_sha256",
+        "network"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "agent_version": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_snapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "system_prompt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "network": {
+          "const": false
+        }
+      }
+    },
+    "verifier_bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256",
+        "files"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "milestone": {
+      "enum": [
+        "M1",
+        "M2",
+        "M3"
+      ]
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "in",
+        "out"
+      ],
+      "properties": {
+        "in": {
+          "$ref": "#/$defs/strs"
+        },
+        "out": {
+          "$ref": "#/$defs/strs"
+        }
+      }
+    },
+    "clauses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/clause"
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "forbidden"
+      ],
+      "properties": {
+        "allowed": {
+          "$ref": "#/$defs/strs"
+        },
+        "forbidden": {
+          "$ref": "#/$defs/strs"
+        }
+      }
+    },
+    "output_schema": {
+      "const": "contract-audit-result/v3"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "strs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "require",
+        "type",
+        "method",
+        "severity",
+        "scope",
+        "verifier",
+        "sampling",
+        "precondition",
+        "na_allowed",
+        "evidence",
+        "pass",
+        "fail"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[PC]-[0-9]{3}$"
+        },
+        "require": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "count",
+            "pattern",
+            "verbatim",
+            "allowlist",
+            "receipt",
+            "hash",
+            "diff-empty"
+          ]
+        },
+        "method": {
+          "enum": [
+            "examine",
+            "test"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "major",
+            "minor"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/strs"
+        },
+        "verifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "sha256"
+          ],
+          "properties": {
+            "file": {
+              "type": "string"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sampling": {
+          "enum": [
+            "full",
+            "sample"
+          ]
+        },
+        "sample_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sample_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "precondition": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[PC]-[0-9]{3}$"
+          }
+        },
+        "na_allowed": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "$ref": "#/$defs/strs"
+        },
+        "pass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fail": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "sampling": {
+                "const": "sample"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sample_size",
+              "sample_seed"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

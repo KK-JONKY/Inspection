@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/contract-audit-result/v3.json",
+  "title": "第三方审计判定结果 v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "profile",
+    "isolator",
+    "environment",
+    "signing_key",
+    "tool_log_sha256",
+    "attempts",
+    "crosscheck",
+    "contract",
+    "target",
+    "auditor",
+    "run",
+    "inputs",
+    "integrity",
+    "results",
+    "violations",
+    "summary",
+    "rollup",
+    "disclaimer",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "contract-audit-result/v3"
+    },
+    "profile": {
+      "enum": [
+        "solo",
+        "team"
+      ]
+    },
+    "isolator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "unsandboxed",
+        "env_fingerprint"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "plain",
+            "docker",
+            "appcontainer"
+          ]
+        },
+        "unsandboxed": {
+          "type": "boolean"
+        },
+        "env_fingerprint": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "python",
+        "admin",
+        "notes"
+      ],
+      "properties": {
+        "os": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "admin": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "signing_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alg",
+        "keyid"
+      ],
+      "properties": {
+        "alg": {
+          "const": "ed25519"
+        },
+        "keyid": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "tool_log_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "attempts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt",
+          "verdicts_sha256",
+          "retries"
+        ],
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "verdicts_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "crosscheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "performed",
+        "model",
+        "agrees",
+        "reason_code"
+      ],
+      "properties": {
+        "performed": {
+          "type": "boolean"
+        },
+        "model": {
+          "type": "string"
+        },
+        "agrees": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reason_code": {
+          "type": "string"
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/contract_id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v[1-9][0-9]*$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "auditor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent",
+        "agent_version",
+        "model",
+        "model_snapshot",
+        "runtime",
+        "system_prompt_sha256",
+        "network"
+      ],
+      "properties": {
+        "agent": {
+          "type": "string"
+        },
+        "agent_version": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_snapshot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "system_prompt_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "network": {
+          "const": false
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "invocation_id",
+        "started_on",
+        "finished_on",
+        "attempt"
+      ],
+      "properties": {
+        "invocation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "started_on": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_on": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "sha256"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_sha256_before",
+        "snapshot_sha256_after",
+        "unchanged"
+      ],
+      "properties": {
+        "snapshot_sha256_before": {
+          "$ref": "#/$defs/sha256"
+        },
+        "snapshot_sha256_after": {
+          "$ref": "#/$defs/sha256"
+        },
+        "unchanged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/result"
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/violation"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "fail",
+        "open",
+        "na",
+        "review"
+      ],
+      "properties": {
+        "pass": {
+          "$ref": "#/$defs/count"
+        },
+        "fail": {
+          "$ref": "#/$defs/count"
+        },
+        "open": {
+          "$ref": "#/$defs/count"
+        },
+        "na": {
+          "$ref": "#/$defs/count"
+        },
+        "review": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "rollup": {
+      "enum": [
+        "satisfied",
+        "not_satisfied",
+        "inconclusive",
+        "invalid"
+      ]
+    },
+    "disclaimer": {
+      "const": "本判定不构成放行许可"
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alg",
+        "keyid",
+        "payload_sha256",
+        "sig"
+      ],
+      "properties": {
+        "alg": {
+          "type": "string"
+        },
+        "keyid": {
+          "$ref": "#/$defs/sha256"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "sig": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^CT-[0-9]{8}-[a-z0-9][a-z0-9-]{1,31}$"
+    },
+    "reason_code": {
+      "enum": [
+        "",
+        "MISMATCH",
+        "MISSING",
+        "OUT_OF_SCOPE",
+        "RECEIPT_INVALID",
+        "HASH_MISMATCH",
+        "EVIDENCE_MISSING",
+        "PRECONDITION_FAILED",
+        "TOOL_ERROR",
+        "CONTEXT_TRUNCATED",
+        "INJECTION_SUSPECTED",
+        "DECLARED_NA",
+        "CLAUSE_AMBIGUOUS",
+        "RUN_DISAGREEMENT"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "start_line"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clause",
+        "verdict",
+        "method",
+        "severity",
+        "expected",
+        "actual",
+        "evidence",
+        "reason_code"
+      ],
+      "properties": {
+        "clause": {
+          "type": "string",
+          "pattern": "^[PC]-[0-9]{3}$"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail",
+            "open",
+            "na",
+            "review"
+          ]
+        },
+        "method": {
+          "enum": [
+            "examine",
+            "test"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "major",
+            "minor"
+          ]
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "reason_code": {
+          "$ref": "#/$defs/reason_code"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 280
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "fail"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "open",
+                  "na",
+                  "review"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "violation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "SCHEMA_INVALID",
+            "EXTRA_TEXT",
+            "FORBIDDEN_FIELD",
+            "SNAPSHOT_MODIFIED",
+            "INPUT_FORBIDDEN",
+            "NA_NOT_ALLOWED"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

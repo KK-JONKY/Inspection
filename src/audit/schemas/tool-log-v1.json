@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/tool-log/v1.json",
+  "title": "工具日志条目（in-toto 式回执）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "clause",
+    "tool",
+    "argv",
+    "started_on",
+    "stdout_sha256",
+    "stderr_sha256",
+    "exit_code",
+    "env_fingerprint"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "clause": {
+      "type": "string",
+      "pattern": "^(P|C)-[0-9]{3}$"
+    },
+    "tool": {
+      "type": "string",
+      "minLength": 1
+    },
+    "argv": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "started_on": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stdout_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "stderr_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "env_fingerprint": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

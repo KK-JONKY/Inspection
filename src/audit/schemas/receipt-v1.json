@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/receipt/v1.json",
+  "title": "判据回执（in-toto Link v0.3 子集）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "command",
+    "materials",
+    "products",
+    "byproducts",
+    "environment"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Z]-[0-9]{3}:[A-Za-z0-9-]+$"
+    },
+    "command": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "materials": {
+      "$ref": "#/$defs/descriptors"
+    },
+    "products": {
+      "$ref": "#/$defs/descriptors"
+    },
+    "byproducts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "return_value"
+      ],
+      "properties": {
+        "return_value": {
+          "type": "integer"
+        },
+        "stdout_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "stderr_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "required": [
+        "tool",
+        "tool_sha256"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string"
+        },
+        "tool_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "workdir": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "descriptors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "digest"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sha256"
+            ],
+            "properties": {
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
